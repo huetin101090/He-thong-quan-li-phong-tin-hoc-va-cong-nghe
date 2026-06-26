@@ -1,0 +1,6 @@
+{
+  "name": "Hệ thống số QUẢN LÍ PHÒNG HỌC TIN HỌC VÀ PHÒNG CÔNG NGHỆ",
+  "description": "Chương trình quản lý giảng dạy tin học thông minh, sơ đồ máy phòng thực hành, sổ liên lạc, học liệu số và rèn luyện kỹ năng gõ phím cho học sinh tiểu học.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
