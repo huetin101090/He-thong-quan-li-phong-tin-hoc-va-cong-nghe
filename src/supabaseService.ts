@@ -13,8 +13,8 @@ import {
 } from './types';
 
 // Tránh lỗi khi chạy trên các môi trường không cấu hình env cụ thể (AI Studio preview)
-const supabaseUrl = (import.meta as any).env?.VITE_SUPABASE_URL || 'https://ocisvdmpstzhwpxdnhua.supabase.co';
-const supabaseAnonKey = (import.meta as any).env?.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9jaXN2ZG1wc3R6aHdweGRuaHVhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIwNDQ4ODUsImV4cCI6MjA5NzYyMDg4NX0.h2mIj13SNpOGTWTPLOYFOQlMqrjo9T8zn7DLmURM3Dk';
+const supabaseUrl = (import.meta as any).env?.VITE_SUPABASE_URL || 'https://yihuaidnzmjljcrplarn.supabase.co';
+const supabaseAnonKey = (import.meta as any).env?.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlpaHVhaWRuem1qbGpjcnBsYXJuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI5NzcyODksImV4cCI6MjA5ODU1MzI4OX0.I8RHhgaEyY79vIbWUO_lYlV-qhbOHJuuZF02teFPn0Q';
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 

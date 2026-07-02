@@ -3,6 +3,21 @@
 -- SƠ ĐỒ THIẾT KẾ CƠ SỞ DỮ LIỆU CHUẨN POSTGRESQL (SUPABASE)
 -- =====================================================================
 
+-- =====================================================================
+-- BƯỚC 0: DỌN DẸP SẠCH CƠ SỞ DỮ LIỆU CŨ (DROP TABLES)
+-- Hãy bỏ comment (xóa dấu -- ở đầu) các dòng dưới đây nếu bạn muốn xóa sạch cấu trúc cũ để khởi tạo mới hoàn toàn:
+-- =====================================================================
+-- DROP TABLE IF EXISTS user_accounts CASCADE;
+-- DROP TABLE IF EXISTS class_videos CASCADE;
+-- DROP TABLE IF EXISTS class_photos CASCADE;
+-- DROP TABLE IF EXISTS parent_messages CASCADE;
+-- DROP TABLE IF EXISTS assessments CASCADE;
+-- DROP TABLE IF EXISTS resources CASCADE;
+-- DROP TABLE IF EXISTS assignments CASCADE;
+-- DROP TABLE IF EXISTS schedules CASCADE;
+-- DROP TABLE IF EXISTS students CASCADE;
+-- DROP TABLE IF EXISTS classes CASCADE;
+
 -- 1. BẢNG KHÓI LỚP HỌC (classes)
 CREATE TABLE IF NOT EXISTS classes (
     id SERIAL PRIMARY KEY,
@@ -110,8 +125,24 @@ CREATE TABLE IF NOT EXISTS user_accounts (
     full_name VARCHAR(150) NOT NULL,
     student_id INT,
     target_class_id INT,
+    avatar_seed VARCHAR(100) DEFAULT 'teacher',
     created_at TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc'::text, NOW())
 );
+
+-- =====================================================================
+-- BƯỚC KHÓA/MỞ KHÓA BẢO MẬT (BYPASS ROW LEVEL SECURITY)
+-- Đảm bảo ứng dụng khách có thể đọc/ghi dữ liệu trực tiếp không bị chặn bởi chính sách mặc định của Supabase
+-- =====================================================================
+ALTER TABLE classes DISABLE ROW LEVEL SECURITY;
+ALTER TABLE students DISABLE ROW LEVEL SECURITY;
+ALTER TABLE schedules DISABLE ROW LEVEL SECURITY;
+ALTER TABLE assignments DISABLE ROW LEVEL SECURITY;
+ALTER TABLE resources DISABLE ROW LEVEL SECURITY;
+ALTER TABLE assessments DISABLE ROW LEVEL SECURITY;
+ALTER TABLE parent_messages DISABLE ROW LEVEL SECURITY;
+ALTER TABLE class_photos DISABLE ROW LEVEL SECURITY;
+ALTER TABLE class_videos DISABLE ROW LEVEL SECURITY;
+ALTER TABLE user_accounts DISABLE ROW LEVEL SECURITY;
 
 
 -- =====================================================================
