@@ -93,4 +93,5 @@ export interface UserAccount {
   fullName: string;
   studentId?: number; // Liên kết cho học sinh/phụ huynh
   targetClassId?: number;
+  avatarSeed?: string;
 }

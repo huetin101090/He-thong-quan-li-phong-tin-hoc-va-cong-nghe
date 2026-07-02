@@ -8,7 +8,7 @@ import { Edit3, MapPin, Trophy, Star, Gamepad2, Play, CheckCircle2, RotateCcw, S
 import { Student, Assignment } from '../types';
 
 interface StudentZoneProps {
-  student: Student;
+  student?: Student;
   assignments: Assignment[];
   onCompleteAssignment: (id: number, score: number) => void;
   onAwardStars: (amount: number) => void;
@@ -92,6 +92,16 @@ export default function StudentZone({
       showToast('Câu trả lời chưa chính xác. Hãy bình tĩnh chọn phương án an toàn nhất và làm lại nhé!');
     }
   };
+
+  if (!student) {
+    return (
+      <div className="p-8 text-center text-slate-500 bg-white rounded-3xl border border-slate-100 shadow-xs space-y-3">
+        <Trophy className="w-12 h-12 text-slate-300 mx-auto animate-pulse" />
+        <p className="font-semibold text-slate-700 text-xs">Đang tải thông tin học sinh hoặc chưa có dữ liệu học sinh trong lớp...</p>
+        <p className="text-[10px] text-slate-400">Vui lòng kiểm tra lại trạng thái kết nối cơ sở dữ liệu Supabase.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">

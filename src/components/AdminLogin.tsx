@@ -21,6 +21,14 @@ export default function AdminLogin({ onLoginSuccess, accountsList, currentAccoun
   const [error, setError] = useState('');
   const [selectedRoleHint, setSelectedRoleHint] = useState<UserRole>('teacher');
 
+  const teacherAcc = accountsList.find(a => a.role === 'teacher');
+  const studentAcc = accountsList.find(a => a.role === 'student');
+  const parentAcc = accountsList.find(a => a.role === 'parent');
+
+  const teacherName = teacherAcc ? teacherAcc.fullName : 'Thầy Nguyễn Minh';
+  const studentName = studentAcc ? studentAcc.fullName : 'Bé Lê Minh Quân';
+  const parentName = parentAcc ? parentAcc.fullName : 'Mẹ Lê Minh Quân';
+
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
@@ -223,7 +231,7 @@ export default function AdminLogin({ onLoginSuccess, accountsList, currentAccoun
             >
               <div className="flex items-center gap-2">
                 <span className="text-[10px] px-1.5 py-0.5 rounded bg-indigo-500 text-white font-black">TEACHER</span>
-                <span className="font-bold">Thầy Nguyễn Minh</span>
+                <span className="font-bold">{teacherName}</span>
               </div>
               <span className="font-mono text-[10px] text-slate-400">username: teacher / pass: teacher</span>
             </button>
@@ -238,7 +246,7 @@ export default function AdminLogin({ onLoginSuccess, accountsList, currentAccoun
             >
               <div className="flex items-center gap-2">
                 <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500 text-white font-black">STUDENT</span>
-                <span className="font-bold">Bé Lê Minh Quân</span>
+                <span className="font-bold">{studentName}</span>
               </div>
               <span className="font-mono text-[10px] text-slate-400">username: student / pass: student</span>
             </button>
@@ -253,7 +261,7 @@ export default function AdminLogin({ onLoginSuccess, accountsList, currentAccoun
             >
               <div className="flex items-center gap-2">
                 <span className="text-[10px] px-1.5 py-0.5 rounded bg-blue-500 text-white font-black">PARENT</span>
-                <span className="font-bold">Mẹ Lê Minh Quân</span>
+                <span className="font-bold">{parentName}</span>
               </div>
               <span className="font-mono text-[10px] text-slate-400">username: parent / pass: parent</span>
             </button>

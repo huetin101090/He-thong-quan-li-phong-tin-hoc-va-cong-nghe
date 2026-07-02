@@ -233,7 +233,8 @@ export function mapUserAccountToDb(u: UserAccount) {
     role: u.role,
     full_name: u.fullName,
     student_id: u.studentId ?? null,
-    target_class_id: u.targetClassId ?? null
+    target_class_id: u.targetClassId ?? null,
+    avatar_seed: u.avatarSeed ?? null
   };
 }
 
@@ -243,7 +244,8 @@ export function mapUserAccountFromDb(row: any): UserAccount {
     role: row.role as any,
     fullName: row.full_name,
     studentId: row.student_id !== null ? row.student_id : undefined,
-    targetClassId: row.target_class_id !== null ? row.target_class_id : undefined
+    targetClassId: row.target_class_id !== null ? row.target_class_id : undefined,
+    avatarSeed: row.avatar_seed !== null && row.avatar_seed !== undefined ? row.avatar_seed : undefined
   };
 }
 
@@ -252,45 +254,66 @@ export function mapUserAccountFromDb(row: any): UserAccount {
 // ==========================================
 
 export async function fetchAllData() {
+  const tables = [
+    { name: 'classes', map: mapClassFromDb, key: 'classes' },
+    { name: 'students', map: mapStudentFromDb, key: 'students' },
+    { name: 'schedules', map: mapScheduleFromDb, key: 'schedules' },
+    { name: 'assignments', map: mapAssignmentFromDb, key: 'assignments' },
+    { name: 'resources', map: mapResourceFromDb, key: 'resources' },
+    { name: 'assessments', map: mapAssessmentFromDb, key: 'assessments' },
+    { name: 'parent_messages', map: mapParentMessageFromDb, key: 'parentMessages' },
+    { name: 'class_photos', map: mapClassPhotoFromDb, key: 'classPhotos' },
+    { name: 'class_videos', map: mapClassVideoFromDb, key: 'classVideos' },
+    { name: 'user_accounts', map: mapUserAccountFromDb, key: 'accounts' }
+  ];
+
+  const results: any = {
+    classes: null,
+    students: null,
+    schedules: null,
+    assignments: null,
+    resources: null,
+    assessments: null,
+    parentMessages: null,
+    classPhotos: null,
+    classVideos: null,
+    accounts: null
+  };
+
+  let successCount = 0;
+  const errors: string[] = [];
+
   try {
-    const [
-      classesRes,
-      studentsRes,
-      schedulesRes,
-      assignmentsRes,
-      resourcesRes,
-      assessmentsRes,
-      messagesRes,
-      photosRes,
-      videosRes,
-      accountsRes
-    ] = await Promise.all([
-      supabase.from('classes').select('*'),
-      supabase.from('students').select('*'),
-      supabase.from('schedules').select('*'),
-      supabase.from('assignments').select('*'),
-      supabase.from('resources').select('*'),
-      supabase.from('assessments').select('*'),
-      supabase.from('parent_messages').select('*'),
-      supabase.from('class_photos').select('*'),
-      supabase.from('class_videos').select('*'),
-      supabase.from('user_accounts').select('*')
-    ]);
+    await Promise.all(tables.map(async (t) => {
+      try {
+        const { data, error } = await supabase.from(t.name).select('*');
+        if (error) {
+          console.warn(`Supabase error loading table "${t.name}":`, error.message, error.details);
+          errors.push(`${t.name}: ${error.message}`);
+        } else {
+          results[t.key] = data ? data.map(t.map as any) : [];
+          successCount++;
+        }
+      } catch (err: any) {
+        console.warn(`Exception loading table "${t.name}":`, err);
+        errors.push(`${t.name}: ${err.message || err}`);
+      }
+    }));
+
+    let finalError = null;
+    if (successCount === 0) {
+      finalError = "Không thể tải dữ liệu từ bất kỳ bảng nào trên Supabase. Lỗi: " + errors.join("; ");
+    } else if (successCount < tables.length) {
+      finalError = "Kết nối thành công nhưng một số bảng gặp lỗi: " + errors.join("; ");
+    }
 
     return {
-      classes: classesRes.data ? classesRes.data.map(mapClassFromDb) : null,
-      students: studentsRes.data ? studentsRes.data.map(mapStudentFromDb) : null,
-      schedules: schedulesRes.data ? schedulesRes.data.map(mapScheduleFromDb) : null,
-      assignments: assignmentsRes.data ? assignmentsRes.data.map(mapAssignmentFromDb) : null,
-      resources: resourcesRes.data ? resourcesRes.data.map(mapResourceFromDb) : null,
-      assessments: assessmentsRes.data ? assessmentsRes.data.map(mapAssessmentFromDb) : null,
-      parentMessages: messagesRes.data ? messagesRes.data.map(mapParentMessageFromDb) : null,
-      classPhotos: photosRes.data ? photosRes.data.map(mapClassPhotoFromDb) : null,
-      classVideos: videosRes.data ? videosRes.data.map(mapClassVideoFromDb) : null,
-      accounts: accountsRes.data ? accountsRes.data.map(mapUserAccountFromDb) : null,
-      error: classesRes.error || studentsRes.error || schedulesRes.error || assignmentsRes.error || resourcesRes.error || assessmentsRes.error || messagesRes.error || photosRes.error || videosRes.error || accountsRes.error ? "Đã xảy ra một số lỗi nhỏ trong việc tải dữ liệu từ Supabase" : null
+      ...results,
+      error: finalError,
+      errorsDetails: errors,
+      totalSuccess: successCount
     };
-  } catch (err) {
+  } catch (err: any) {
     console.warn("Supabase fetch connection error:", err);
     return {
       classes: null,
@@ -303,7 +326,9 @@ export async function fetchAllData() {
       classPhotos: null,
       classVideos: null,
       accounts: null,
-      error: "Không thể kết nối với máy chủ Supabase. Đang chuyển sang Chế độ Local Offline."
+      error: "Không thể kết nối với máy chủ Supabase: " + (err.message || err),
+      errorsDetails: [err.message || String(err)],
+      totalSuccess: 0
     };
   }
 }

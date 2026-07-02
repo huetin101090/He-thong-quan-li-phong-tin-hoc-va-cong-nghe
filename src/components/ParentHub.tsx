@@ -8,12 +8,14 @@ import { BookOpen, User, Star, MapPin, Laptop, ShieldCheck, Mail, Send, Check } 
 import { Student, Assessment, ParentMessage } from '../types';
 
 interface ParentHubProps {
-  student: Student;
-  assessment: Assessment;
+  student?: Student;
+  assessment?: Assessment;
   onSignAssessment: (studentId: number) => void;
   onSendMessage: (parentName: string, text: string) => void;
   parentMessages: ParentMessage[];
   showToast: (msg: string) => void;
+  teacherName?: string;
+  teacherAvatarSeed?: string;
 }
 
 export default function ParentHub({
@@ -22,9 +24,21 @@ export default function ParentHub({
   onSignAssessment,
   onSendMessage,
   parentMessages,
-  showToast
+  showToast,
+  teacherName = 'Thầy Nguyễn Minh',
+  teacherAvatarSeed = 'teacher'
 }: ParentHubProps) {
   const [msgText, setMsgText] = useState('');
+
+  if (!student || !assessment) {
+    return (
+      <div className="p-8 text-center text-slate-500 bg-white rounded-3xl border border-slate-100 shadow-xs space-y-3">
+        <BookOpen className="w-12 h-12 text-slate-300 mx-auto animate-pulse" />
+        <p className="font-semibold text-slate-700 text-xs">Đang tải thông tin học sinh hoặc chưa có dữ liệu học sinh trong lớp...</p>
+        <p className="text-[10px] text-slate-400">Vui lòng kiểm tra lại trạng thái kết nối cơ sở dữ liệu Supabase.</p>
+      </div>
+    );
+  }
 
   const handleSign = () => {
     onSignAssessment(student.id);
@@ -102,12 +116,12 @@ export default function ParentHub({
       <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm space-y-4">
         <div className="flex items-center gap-3 pb-3 border-b border-slate-100">
           <img
-            src="https://api.dicebear.com/7.x/adventurer/svg?seed=teacher"
+            src={`https://api.dicebear.com/7.x/adventurer/svg?seed=${teacherAvatarSeed}`}
             alt="Teacher"
             className="w-10 h-10 rounded-xl bg-slate-100 p-0.5 border"
           />
           <div>
-            <h4 className="font-extrabold text-slate-900 text-xs">Phê chuẩn & Nhận xét từ Thầy Nguyễn Minh (Giáo viên Tin học):</h4>
+            <h4 className="font-extrabold text-slate-900 text-xs">Phê chuẩn & Nhận xét từ {teacherName} (Giáo viên Tin học):</h4>
             <p className="text-[10px] text-slate-400 font-semibold font-sans">Được cập nhật gần đây nhất</p>
           </div>
         </div>

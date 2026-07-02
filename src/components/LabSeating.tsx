@@ -38,7 +38,17 @@ export default function LabSeating({
   const [seat, setSeat] = useState('');
 
   const currentClass = classes.find(c => c.id === selectedClassId) || classes[0];
-  const filteredStudents = students.filter(s => s.classId === selectedClassId);
+  const filteredStudents = currentClass ? students.filter(s => s.classId === currentClass.id) : [];
+
+  if (!currentClass) {
+    return (
+      <div className="p-8 text-center text-slate-500 bg-white rounded-3xl border border-slate-100 shadow-xs space-y-3">
+        <Monitor className="w-12 h-12 text-slate-300 mx-auto animate-pulse" />
+        <p className="font-semibold text-slate-700 text-xs">Đang tải danh sách lớp học hoặc chưa có lớp học nào...</p>
+        <p className="text-[10px] text-slate-400">Vui lòng kiểm tra lại trạng thái kết nối cơ sở dữ liệu Supabase.</p>
+      </div>
+    );
+  }
 
   const handlePraise = (student: Student) => {
     onPraiseStudent(student.id);
